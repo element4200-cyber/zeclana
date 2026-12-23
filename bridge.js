@@ -55,6 +55,8 @@ function reset(view) {
   $('#transfer-state').textContent=$('#transfer-hint').textContent='';
   $('#instruct').hidden=$('#copy-deposit').hidden=true;
   $('#copy-deposit').textContent='Copy deposit address';
+  $('#estimate').textContent='Get quote';
+  $('#create-swap').textContent='Get deposit address';
   for(const b of all('#bridge button, #bridge input, #bridge select')) b.disabled=false;
   setView(view);
 }
@@ -123,7 +125,7 @@ mintNote();
 for(const btn of all('[data-bridge]')) btn.onclick=()=>{
   loadPayments();
   panel.showModal();
-  if(quote && !quote.r.dry) {tick();poll();}
+  if(quote && !quote.r.dry) {tick();poll();if(!terminal(state))track(false);}
 };
 panel.onclose=()=>{
   epoch++; clearInterval(polling);clearInterval(timer);inFlight=false;
@@ -137,7 +139,6 @@ $('#change-swap').onclick=()=>reset('swap');
 async function requestQuote(dry) {
   const seq=++epoch;
   const b=dry?$('#estimate'):$('#create-swap');
-  const original=b.textContent;
   message.textContent='';
   b.disabled=true;b.textContent='Checking route...';
   for(const field of all('#swap input, #swap select'))field.disabled=true;
@@ -164,8 +165,11 @@ async function requestQuote(dry) {
     }
   }catch(e){if(seq===epoch)fail(e);}
   finally{
-    b.textContent=original;b.disabled=false;
-    for(const field of all('#swap input, #swap select'))field.disabled=false;
+    if(seq===epoch){
+      b.textContent=dry?'Get quote':'Get deposit address';
+      b.disabled=false;
+      for(const field of all('#swap input, #swap select'))field.disabled=false;
+    }
   }
 }
 $('#swap').onsubmit=e=>{e.preventDefault();if(!$('#estimate').disabled) requestQuote(true);};
@@ -182,8 +186,8 @@ function tick() {
 }
 function updateStatus(result){
   const d=result.swapDetails||{};
+  ensure(Object.hasOwn(statuses,result.status),'Unrecognized transfer status. Do not send funds.');
   state=result.status;
-  ensure(Object.hasOwn(statuses,state),'Unrecognized transfer status. Do not send funds.');
   if(state!=='PENDING_DEPOSIT')active=false;
   const [title,hint]=statuses[state];
   $('#transfer-state').textContent=title;
@@ -219,6 +223,7 @@ async function track(manual) {
   try {
     ensure(await loadPayments(),'Reload the page to enable address checks.');
     ensure(RouteChecks.solana(id),'Enter a valid Solana deposit address.');
+    if(seq!==epoch)return;
     const result=await call('status?depositAddress='+encodeURIComponent(id));
     const verified=await verify(result.quoteResponse,null,id);
     ensure(Object.hasOwn(statuses,result.status));

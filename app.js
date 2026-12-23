@@ -119,7 +119,7 @@ function clearReview() {
   $('#launch').removeAttribute('href');
   $('#review').hidden = $('#fallback').hidden = true;
   $('#copy').textContent = 'Copy payment link';
-  $('.error').textContent = '';
+  $('#payment .error').textContent = '';
   payment.hidden = false;
   $('#prepare').disabled = false;
 }
@@ -160,7 +160,7 @@ payment.onsubmit = async e => {
   let value = amount.value.trim();
   const fail = (msg,field) => {
     if(current !== revision) return;
-    $('.error').textContent = msg;
+    $('#payment .error').textContent = msg;
     $('#prepare').disabled = false;
     field?.focus();
   };

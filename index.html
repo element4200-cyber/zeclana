@@ -7,11 +7,19 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; connect-src https://api.zecblock.com https://1click.chaindefuser.com; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>ZECLANA | Shielded Zcash payments</title>
-<meta name="description" content="Prepare a ZEC payment for your wallet, create a Zcash payment QR code, or explore public blocks and transactions on Zcash mainnet.">
+<meta name="description" content="Create Zcash payment links and QR codes, look up transactions or swap from Solana to native ZEC. Bridge payouts are public. Shield ZEC in your wallet.">
+<link rel="canonical" href="https://zeclana.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zeclana.com/">
+<meta property="og:title" content="ZECLANA | Shielded Zcash payments">
+<meta property="og:description" content="Prepare a Zcash payment or swap from Solana to native ZEC. Bridge payouts are public. Shield ZEC in your wallet for future private payments.">
+<meta property="og:image" content="https://zeclana.com/zeclana.png">
+<meta property="og:image:alt" content="ZECLANA logo">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=06c7168d">
-<script defer src="app.js?v=06593ad1"></script><script defer src="bridge.js"></script>
+<script defer src="app.js?v=79f002a6"></script><script defer src="bridge.js?v=212a239d"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -92,7 +100,7 @@
 
 <dialog id="bridge" aria-labelledby="bridge-title">
 <button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button>
-<div class="kicker">NEAR Intents · Mainnet</div>
+<div class="kicker">NEAR Intents · Mainnet · Beta</div>
 <h3 id="bridge-title">Solana to Zcash</h3>
 <div class="switch"><button id="swap-tab" aria-pressed="true">Bridge</button><button id="track-tab" aria-pressed="false">Track transfer</button></div>
 <form id="swap" autocomplete="off">
@@ -103,13 +111,13 @@
 <input id="receive-zec" placeholder="Transparent address, t1… or t3…" spellcheck="false" autocapitalize="off" required>
 <label for="return-sol">Your Solana refund address</label>
 <input id="return-sol" placeholder="Your Solana wallet address" spellcheck="false" autocapitalize="off" required>
-<p class="warning"><strong>Public payout.</strong> Both addresses and the amount go to 1Click. Use your own wallets. Shielded destinations aren't supported.</p>
+<p class="warning"><strong>Public payout.</strong> 1Click receives both addresses and the amount. Shield ZEC in your wallet after the swap. The bridge transaction stays public.</p>
 <p class="hint">1% slippage limit. 1Click lists an extra 0.25% fee for access without a partner key. <a href="https://docs.near-intents.org/security-compliance/terms-of-service" target="_blank" rel="noopener">Provider terms ↗</a></p>
 <button class="btn gold full" id="estimate">Get quote</button>
 </form>
 <div id="preview-swap" hidden>
 <div id="price"></div>
-<p class="warning">The final quote can change. Check it before sending. Refunds may incur fees. Keep SOL for your wallet's network fee.</p>
+<p class="warning">This bridge uses real funds. ZECLANA has not verified a live payout or refund. Check the final quote before sending. Refunds may incur fees. Keep SOL for your wallet's network fee.</p>
 <button id="create-swap" class="btn full gold">Get deposit address</button>
 <button class="more centered" id="change-swap">Edit details</button>
 </div>
