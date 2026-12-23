@@ -51,9 +51,14 @@ function setMotion(reduced) {
   document.documentElement.classList.toggle('reduced', reduced);
   $('#motion').setAttribute('aria-pressed', String(reduced));
 }
-let reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+let reduce = motionPreference.matches;
 try { reduce = JSON.parse(localStorage.getItem('zeclana.reduce')) ?? reduce; } catch {}
 setMotion(reduce);
+motionPreference.addEventListener?.('change', e => {
+  try { if (localStorage.getItem('zeclana.reduce') !== null) return; } catch {}
+  setMotion(reduce = e.matches);
+});
 $('#motion').onclick = () => {
   reduce = !reduce;
   setMotion(reduce);
@@ -340,3 +345,136 @@ async function lookup(input) {
   }
 }
 $('#lookup').onsubmit=e=>{ e.preventDefault(); lookup($('#lookup input').value); };
+
+// Reflections follow the metal silhouette. Glints can spill over its edges.
+(() => {
+  const hero = $('.hero'), logo = $('.sculpture'), img = logo.querySelector('img');
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  if (!ctx || !window.Path2D) return;
+  canvas.className = 'shine';
+  canvas.setAttribute('aria-hidden', 'true');
+  const points = getComputedStyle(img).clipPath.match(/[\d.]+%/g);
+  if (!points || points.length < 6) return;
+  const metal = new Path2D();
+  for (let i = 0; i < points.length; i += 2)
+    metal.lineTo(parseFloat(points[i])*10, parseFloat(points[i+1])*10);
+  metal.closePath();
+  logo.append(canvas);
+  const mint = '#69fff1', gold = '#ffbf54', violet = '#c496ff', ice = '#9ad8ff';
+  const facets = [
+    [913,153,51,mint],[179,604,30,ice],[452,54,38,gold],[754,802,42,violet],
+    [565,355,25,mint],[83,772,53,violet],[577,923,40,gold],[269,156,40,ice],
+    [903,608,48,ice],[443,823,25,gold],[770,332,38,mint],[118,325,29,violet],
+    [573,52,33,gold],[508,490,34,ice],[447,919,26,gold],[435,607,29,violet]
+  ];
+  function glow(x,y,r,color) {
+    const g = ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'white');
+    g.addColorStop(.22,color+'94');
+    g.addColorStop(1,color+'00');
+    ctx.fillStyle = g;
+    ctx.fillRect(x-r,y-r,2*r,2*r);
+  }
+  function star(x,y,r,color,light,angle) {
+    if (light < .02) return;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.globalAlpha = light;
+    const size = r*(.28+.72*light);
+    glow(0,0,size*1.7,color);
+    ctx.scale(size,size);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(0,-1);
+    ctx.quadraticCurveTo(.07,-.07,1,0);
+    ctx.quadraticCurveTo(.07,.07,0,1);
+    ctx.quadraticCurveTo(-.07,.07,-1,0);
+    ctx.quadraticCurveTo(-.07,-.07,0,-1);
+    ctx.fill();
+    ctx.globalAlpha = light*.44;
+    ctx.fillRect(-1.65,-.012,3.3,.024);
+    ctx.restore();
+  }
+  let visible = false, frame = 0, last = 0, time = 0, pointer = null, burst = null;
+  function reflect() {
+    ctx.save();
+    ctx.clip(metal);
+    const progress = (time % 5.6) / 3.3;
+    if (progress < 1) {
+      const x = progress*1910-480;
+      const g = ctx.createLinearGradient(x,500,x+260,584);
+      for (const [offset,alpha] of [[0,0],[.23,.11],[.33,.03],[.48,.31],[.515,.52],[.56,.25],[1,0]])
+        g.addColorStop(offset,'rgba(231,253,255,'+alpha+')');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,1000,1000);
+    }
+    if (pointer) {
+      ctx.globalAlpha = .53*Math.max(0,1-(time-pointer.start)/1.3);
+      glow(pointer.x,pointer.y,202,ice);
+      if (time-pointer.start > 1.3) pointer = null;
+    }
+    ctx.restore();
+  }
+  function draw(now) {
+    frame = requestAnimationFrame(draw);
+    if (now-last < 32) return;
+    time += Math.min(.06,(now-last)/1000);
+    last = now;
+    ctx.clearRect(0,0,1000,1000);
+    reflect();
+    facets.forEach(([x,y,size,tint],i) => {
+      const phase = (time + .76 + i*4.57) % 8.1;
+      if (phase < 1.68)
+        star(x,y,size,tint,Math.sin(phase*Math.PI/1.68)**2,phase*.27-.08);
+    });
+    // Tiny particles rise alongside the two bright edges.
+    for (let i=0; i<24; i++) {
+      const p = (time*.21+i*.38197)%1;
+      const x = 80+(i*173)%820+16*Math.sin(time+i);
+      const y = (i%2 ? 945 : 355)-288*p;
+      star(x,y,4+i%8,i%2 ? violet : mint,.8*Math.sin(p*Math.PI)**3,time*.45+i);
+    }
+    if (burst) {
+      const p = Math.min(1,(time-burst.start)/1.12);
+      for (let i=0; i<14; i++) {
+        const angle = i*2.4, d = (1-(1-p)**3)*(68+i%5*31);
+        star(burst.x+d*Math.cos(angle),burst.y+d*Math.sin(angle)-35*p,
+          13+i%4*5,[mint,gold,violet][i%3],(1-p)**1.6,angle+p);
+      }
+      if (p === 1) burst = null;
+    }
+  }
+  function interact(e) {
+    if (!frame || e.target.closest('button,a,input')) return;
+    const b = logo.getBoundingClientRect();
+    const u = (e.clientX-b.left)/b.width-.5, v = (e.clientY-b.top)/b.height-.5;
+    // Reverse the image's seven-degree tilt.
+    const x = 500+992.55*u-121.87*v, y = 500+121.87*u+992.55*v;
+    if (x<45 || x>955 || y<25 || y>970) return;
+    pointer = {x,y,start:time};
+    if (e.type === 'pointerdown') burst = pointer;
+  }
+  hero.addEventListener('pointermove',interact,{passive:true});
+  hero.addEventListener('pointerdown',interact,{passive:true});
+  function resize() {
+    const width = Math.min(1400,Math.round(logo.clientWidth*Math.min(devicePixelRatio,2)));
+    if (canvas.width === width && canvas.height === width) return;
+    canvas.width = canvas.height = width;
+    ctx.setTransform(width/1000,0,0,width/1000,0,0);
+  }
+  function sync() {
+    if (visible && !document.hidden && !reduce) {
+      resize();
+      if (!frame) frame = requestAnimationFrame(draw);
+    } else {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      pointer = burst = null;
+    }
+  }
+  new ResizeObserver(resize).observe(logo);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(logo);
+  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',sync);
+})();

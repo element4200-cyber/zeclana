@@ -48,6 +48,9 @@ p{line-height:1.55;color:var(--muted);letter-spacing:-.012em}
 #how{overflow:clip}
 #field{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
 @keyframes float{50%{transform:translateY(calc(-50% - 12px))}}
+.sculpture .shine{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-7deg);mix-blend-mode:screen;pointer-events:none}
+.reduced .shine{display:none}
+@keyframes drift{50%{transform:translateY(-7px)}}
 .floor{position:absolute;left:0;width:100%;bottom:clamp(28px,5vh,72px);justify-content:space-between;font-size:14px;color:#d1d3dc}
 .floor a{gap:12px}
 .floor i:not(.signal){border:1px solid #ffffff37;height:36px;width:36px;border-radius:50%;display:grid;place-items:center;transition:transform .25s}
@@ -164,7 +167,7 @@ header nav:not(#links){display:none}
 .small svg{width:17px}
 .stage{flex-direction:column;justify-content:center;min-height:max(750px,100svh);padding:85px 0 100px;gap:16px}
 .hero{background:radial-gradient(ellipse 56% 25% at 62% 25%,#064b453d,transparent),radial-gradient(ellipse 60% 20% at 38% 38%,#48247144,transparent)}
-.sculpture{order:-1;position:relative;top:auto;right:auto;width:min(78vw,40svh,420px);animation:none;transform:none}
+.sculpture{order:-1;position:relative;top:auto;right:auto;width:min(78vw,40svh,420px);animation:drift 7s ease-in-out infinite;transform:none}
 .copy{text-align:center}
 h1{font-size:clamp(53px,11vw,78px);line-height:1}
 .copy p{max-width:385px;margin:20px auto 25px;font-size:16px}
