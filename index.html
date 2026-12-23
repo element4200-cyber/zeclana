@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060709">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; connect-src https://api.zecblock.com https://1click.chaindefuser.com; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>ZECLANA | Shielded Zcash payments</title>
+<meta name="description" content="Prepare a ZEC payment for your wallet, create a Zcash payment QR code, or explore public blocks and transactions on Zcash mainnet.">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script defer src="app.js"></script><script defer src="bridge.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="wallet-icon" viewBox="0 0 24 24"><path d="M19 8V4a1 1 0 0 0-1.2-1L5 5.5a2.6 2.6 0 0 0-2 2.6V19a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5a2 2 0 0 1-1.6-1M21 13h-4a1.8 1.8 0 0 0 0 3.6h4"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M2 8.5h20m-20 7h20"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12M3 7l9 5 9-5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5ZM8 12l3 3 5-6"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="#main" aria-label="ZECLANA home"><img src="mark.svg" alt="">ZECLANA</a>
+<nav aria-label="Primary">
+<button data-bridge>Bridge</button>
+<a href="#explorer">Explorer</a>
+<button data-open="docs">Docs</button>
+<a href="https://github.com/zcash" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a>
+</nav>
+<button class="btn gold small" data-wallet="send"><svg><use href="#wallet-icon"/></svg>Open wallet</button>
+<button class="icon" id="toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="links"><svg><use href="#menu"/></svg></button>
+<nav id="links" aria-label="All pages" hidden>
+<a href="#main">Home</a><button data-bridge>Bridge from Solana</button><a href="#how">How it works</a><a href="#explorer">Zcash explorer</a><a href="#network">Network status</a><button data-open="docs">Docs</button><button data-open="privacy">Privacy</button><a href="https://github.com/zcash" target="_blank" rel="noopener">Zcash on GitHub <svg><use href="#out"/></svg></a>
+</nav></div></header>
+<main id="main">
+<section class="hero">
+<canvas aria-hidden="true" id="field"></canvas>
+<div class="wrap stage">
+<div class="copy">
+<h1>Send Zcash<br>privately<span>.</span></h1>
+<p>Fully shielded payments keep your addresses and the amount you send off the public record.</p>
+<div class="actions">
+<button class="btn gold" data-wallet="send">Send ZEC <svg><use href="#out"/></svg></button>
+<button class="btn outline" data-wallet="receive">Receive ZEC <svg class="back"><use href="#out"/></svg></button>
+</div>
+<button class="route-link" data-bridge><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h18l-4 4H1zm-4 7h18l4 4H5zm4 7h18l-4 4H1z"/></svg>Bridge from Solana <svg><use href="#out"/></svg></button>
+</div>
+<div class="sculpture"><img width="1254" height="1254" alt="ZECLANA, a metallic Zcash Z made of three Solana bands with gold stems" src="zeclana.png" fetchpriority="high"></div>
+<div class="floor"><a href="#how"><i><svg><use href="#down"/></svg></i>How it works</a>
+<a class="live" href="#network"><i class="signal"></i>Zcash mainnet <span id="tip">Checking blocks</span><svg><use href="#out"/></svg></a></div>
+</div>
+</section>
+<section id="how" class="wrap section">
+<div class="intro"><div class="kicker">How it works</div><h2>What does a shielded<br>payment reveal?</h2></div>
+<div class="story">
+<div class="tabs" aria-label="Payment steps">
+<button aria-expanded="true" aria-controls="a1"><b>01</b>Receive ZEC <span></span></button>
+<p id="a1">Copy a Unified Address from your Zcash wallet. Enter it here to make a QR code. Anyone you share the code with can read the address and requested amount.</p>
+<button aria-expanded="false" aria-controls="a2"><b>02</b>Send privately <span></span></button>
+<p id="a2" hidden>Open the request in a compatible wallet. Choose shielded funds and check that the destination is shielded. Confirm the full address, amount and fee before you sign.</p>
+<button aria-expanded="false" aria-controls="a3"><b>03</b>Verify the payment <span></span></button>
+<p id="a3" hidden>Zcash nodes verify a proof without seeing the shielded payment details. Check the transaction ID in the explorer for confirmations. Use your wallet to see the amount.</p>
+</div>
+<div class="illustration" aria-hidden="true" data-step="1">
+<div class="orbit"><i></i><i></i><i></i></div>
+<div class="seal"><svg><use href="#wallet-icon"/></svg></div>
+</div></div>
+<button class="more" data-open="privacy"><svg><use href="#shield"/></svg>What stays public? <svg><use href="#out"/></svg></button>
+</section>
+<section id="explorer"><div class="wrap section">
+<div class="kicker">Zcash mainnet</div><h2>Block explorer</h2>
+<form id="lookup" autocomplete="off"><svg><use href="#search"/></svg><input aria-label="Block height, block hash or transaction ID" placeholder="Block height, hash or transaction ID" maxlength="80" spellcheck="false" required><button class="btn small gold">Search</button></form>
+<p class="hint">ZecBlock receives your search and IP address. Never enter a key or recovery phrase.</p>
+<p id="lookup-message" role="status"></p>
+<div class="row"><h3>Latest blocks</h3><button class="more" id="refresh">Refresh</button></div>
+<div class="table"><div class="block columns"><span>Height</span><span>Block hash</span><span>Transactions</span><span>Time</span></div><div id="rows">Checking for blocks...</div></div>
+<div id="network">
+<div><div class="kicker">Network status</div><h3><i class="signal"></i><span id="feed">Checking block feed</span></h3><p id="stamp">Waiting for data from ZecBlock.</p></div>
+<a class="more" href="https://zecblock.com/" target="_blank" rel="noopener">View on ZecBlock <svg><use href="#out"/></svg></a>
+</div>
+</div></section>
+<section class="wrap section finish"><img src="mark.svg" alt="" width="54"><h2>Request a Zcash payment.</h2><p>Use your wallet's receiving address to create a shareable QR code.</p><button class="btn gold" data-wallet="receive">Receive ZEC <svg class="back"><use href="#out"/></svg></button></section>
+</main>
+<footer><div class="wrap"><div class="row"><a href="#main" class="brand"><img src="mark.svg" alt="">ZECLANA</a><nav><button data-open="docs">Docs</button><a href="#network">Status</a><button data-open="privacy">Privacy</button><button id="motion" aria-pressed="false">Reduce motion</button></nav></div>
+<p>ZECLANA is an independent Zcash tool. NEAR Intents handles Solana swaps. Bridge payouts are public.</p></div></footer>
+
+<dialog id="bridge" aria-labelledby="bridge-title">
+<button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button>
+<div class="kicker">NEAR Intents · Mainnet</div>
+<h3 id="bridge-title">Solana to Zcash</h3>
+<div class="switch"><button id="swap-tab" aria-pressed="true">Bridge</button><button id="track-tab" aria-pressed="false">Track transfer</button></div>
+<form id="swap" autocomplete="off">
+<div class="net-label">You send on Solana</div>
+<div class="token-row"><input aria-label="Amount to bridge" id="give" placeholder="0.00" inputmode="decimal" required><select aria-label="Solana asset" id="token"><option>SOL</option><option>USDC</option><option>USDT</option><option value="ZEC">ZEC (SPL)</option></select></div>
+<p id="mint-note" class="hint"></p>
+<label for="receive-zec">Zcash destination <span>Native ZEC</span></label>
+<input id="receive-zec" placeholder="Transparent address, t1… or t3…" spellcheck="false" autocapitalize="off" required>
+<label for="return-sol">Your Solana refund address</label>
+<input id="return-sol" placeholder="Your Solana wallet address" spellcheck="false" autocapitalize="off" required>
+<p class="warning"><strong>Public payout.</strong> Both addresses and the amount go to 1Click. Use your own wallets. Shielded destinations aren't supported.</p>
+<p class="hint">1% slippage limit. 1Click lists an extra 0.25% fee for access without a partner key. <a href="https://docs.near-intents.org/security-compliance/terms-of-service" target="_blank" rel="noopener">Provider terms ↗</a></p>
+<button class="btn gold full" id="estimate">Get quote</button>
+</form>
+<div id="preview-swap" hidden>
+<div id="price"></div>
+<p class="warning">The final quote can change. Check it before sending. Refunds may incur fees. Keep SOL for your wallet's network fee.</p>
+<button id="create-swap" class="btn full gold">Get deposit address</button>
+<button class="more centered" id="change-swap">Edit details</button>
+</div>
+<form id="track" hidden autocomplete="off">
+<label for="tracking-id">1Click deposit address on Solana</label>
+<input id="tracking-id" spellcheck="false" autocapitalize="off" required placeholder="Paste the deposit address">
+<p class="hint">This sends the deposit address to 1Click to check progress.</p>
+<button class="btn full gold" id="check-swap">Check status</button>
+</form>
+<div id="transfer" hidden>
+<h4 id="transfer-state" aria-live="polite"></h4>
+<p id="transfer-hint"></p>
+<div id="final-price"></div>
+<div id="instruct" hidden><p class="warning" id="send-once"></p><strong id="ttl"></strong></div>
+<label for="deposit">Deposit address and tracking ID</label>
+<textarea rows="2" readonly id="deposit"></textarea>
+<button id="copy-deposit" class="btn full outline">Copy deposit address</button>
+<p class="hint">Save this address before closing. Paste it in Track transfer to check again. Never reuse it.</p>
+<p class="hint" id="settled"></p>
+<div class="row"><button id="new-swap">New quote</button><button id="update-swap" class="more">Refresh status</button></div>
+</div>
+<p class="error" id="bridge-error" role="alert"></p>
+</dialog>
+<dialog id="wallet" aria-labelledby="wallet-title">
+<button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button>
+<div class="kicker">Zcash mainnet</div>
+<h3 id="wallet-title">Zcash payments</h3>
+<div class="switch"><button data-mode="send">Send</button><button data-mode="receive">Receive</button></div>
+<form id="payment" autocomplete="off" novalidate>
+<p id="instruction"></p>
+<label for="address">Recipient address</label>
+<textarea id="address" rows="3" spellcheck="false" autocapitalize="off" maxlength="1024" placeholder="u1… or zs1…" required></textarea>
+<label for="amount">Amount in ZEC</label>
+<input id="amount" inputmode="decimal" placeholder="0.00">
+<p class="error" role="alert"></p>
+<button class="btn gold full" id="prepare">Review payment</button>
+</form>
+<div id="review" hidden>
+<p id="review-intro"></p>
+<div id="qr"></div>
+<strong id="total"></strong>
+<code id="destination"></code>
+<a id="launch" class="btn gold full">Continue in wallet <svg><use href="#out"/></svg></a>
+<div class="row"><button id="edit">Edit details</button><button id="copy" class="more">Copy payment link</button></div>
+<div id="fallback" hidden><label for="manual">Copy this link manually</label><textarea id="manual" readonly></textarea></div>
+</div>
+<p class="hint">Need a shielded wallet? <a href="https://zodl.com/" target="_blank" rel="noopener">Get Zodl ↗</a></p>
+</dialog>
+<dialog id="detail" aria-labelledby="detail-title">
+<button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button>
+<div class="kicker">Zcash mainnet</div><h3 id="detail-title">Block details</h3>
+<dl></dl><a class="more" id="external" target="_blank" rel="noopener">View on ZecBlock <svg><use href="#out"/></svg></a>
+</dialog>
+<dialog id="privacy" aria-labelledby="privacy-title">
+<button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button>
+<h3 id="privacy-title">What's public?</h3>
+<h4>On the blockchain</h4><p>Fully shielded transfers hide the sender and recipient addresses, payment amount and memo. Transaction IDs, fees, block times and some information about the transaction structure remain public. Transparent inputs or outputs expose their amounts and addresses.</p>
+<h4>In a payment request</h4><p>Anyone with the QR code or link can read its contents. Share it only with the intended payer. Check that your wallet uses a shielded receiver before confirming.</p>
+<h4>On this site</h4><p>The Send and Receive forms create payment links locally. Bridge quotes share the amount, Zcash destination, Solana refund address and your IP address with 1Click. The bridge pays out to a public address. Your wallet gets the payment details when you open a link. ZecBlock receives your IP address for block updates and any block or transaction IDs you look up.</p>
+<a class="more" href="https://zcash.readthedocs.io/en/latest/rtd_pages/addresses.html" target="_blank" rel="noopener">Zcash address guide <svg><use href="#out"/></svg></a>
+</dialog>
+<dialog id="docs" aria-labelledby="docs-title">
+<button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button>
+<h3 id="docs-title">Using ZECLANA</h3>
+<h4>Bridge from Solana</h4><p>Use a transparent Zcash address you control and your own Solana wallet for refunds. Check the token mint, minimum payout and deadline. Send the exact quoted amount once. Save the deposit address to track settlement or a refund. After receiving ZEC, use your wallet to shield it. The original payment stays public.</p>
+<h4>Send ZEC</h4><p>Enter the recipient's mainnet Unified or Sapling address and the amount. Review the request, then open it in a wallet that supports ZIP 321. If your device has no app for Zcash links, scan the QR code with your wallet.</p>
+<h4>Receive ZEC</h4><p>Paste your own receiving address and optionally specify an amount. Share the QR code or payment link with the sender. Check your wallet for receipt.</p>
+<h4>Check a transaction</h4><p>Search by transaction ID, block hash or height. The explorer shows public data. Your wallet holds your keys and tracks your shielded balance.</p>
+<h4>Developer resources</h4>
+<a href="https://zips.z.cash/zip-0321" class="more" target="_blank" rel="noopener">ZIP 321 payment links ↗</a>
+<a href="https://zecblock.com/docs" class="more" target="_blank" rel="noopener">ZecBlock API ↗</a>
+<a href="https://github.com/zcash/librustzcash" class="more" target="_blank" rel="noopener">Zcash libraries ↗</a>
+</dialog>
+</body></html>
+
