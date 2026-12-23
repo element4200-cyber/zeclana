@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=06c7168d">
-<script defer src="app.js?v=79f002a6"></script><script defer src="bridge.js?v=212a239d"></script>
+<link rel="stylesheet" href="site.css?v=271a140b">
+<script defer src="app.js?v=012d439f"></script><script defer src="bridge.js?v=212a239d"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -33,7 +33,18 @@
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5ZM8 12l3 3 5-6"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar">
+<header>
+<div class="ca-strip" role="region" aria-label="ZECLANA contract address">
+  <span class="ca-label">ZECLANA CA</span>
+  <span id="ca-pending">Coming at launch</span>
+  <!-- At launch, put the verified public token contract address inside the empty code element. -->
+  <code id="ca-address" hidden></code>
+  <button id="ca-copy" aria-label="Copy ZECLANA contract address" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
+    <span aria-live="polite">Copy</span>
+  </button>
+</div>
+<div class="wrap bar">
 <a class="brand" href="#main" aria-label="ZECLANA home"><img src="mark.svg" alt="">ZECLANA</a>
 <nav aria-label="Primary">
 <button data-bridge>Bridge</button>
