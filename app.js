@@ -7,29 +7,6 @@ const el = (tag, value) => {
   return node;
 };
 const menu = $('#links');
-// Only the published HTML supplies the token address. Never use wallet or URL values.
-(() => {
-  const field = $('#ca-address'), button = $('#ca-copy');
-  const ca = field.textContent.trim();
-  if (!/^[a-zA-Z0-9]{32,64}$/.test(ca)) return;
-  field.textContent = ca;
-  $('#ca-pending').hidden = true;
-  field.hidden = button.hidden = false;
-  document.documentElement.classList.add('ca-live');
-  let timer;
-  const label = button.querySelector('span');
-  button.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(ca);
-      label.textContent = 'Copied';
-    } catch {
-      window.getSelection()?.selectAllChildren(field);
-      label.textContent = 'Select and copy';
-    }
-    clearTimeout(timer);
-    timer = setTimeout(() => { label.textContent = 'Copy'; }, 2500);
-  };
-})();
 function showMenu(open) {
   menu.hidden = !open;
   $('#toggle').setAttribute('aria-expanded', String(open));
